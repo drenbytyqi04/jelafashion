@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/format";
 import { formatMeasure, toUnit } from "@/lib/units";
 import { OrderEmail, type OrderEmailProps } from "@/emails/order-email";
 import { SimpleEmail } from "@/emails/simple-email";
+import { sendTelegram } from "@/lib/notify/telegram";
 import { sendEmail, shopInbox } from "./send";
 
 // Every email is written in the customer's language (the locale she ordered in). Shop
@@ -146,7 +147,21 @@ async function shopAlert(kind: "newOrder" | "newProof" | "paid", order: Order, o
         ? t("emails.shop.newProofIntro", { number: order.number })
         : t("emails.shop.paidIntro", { number: order.number });
   const customer = `${t("emails.shop.customer")}: ${order.shippingAddress.firstName} ${order.shippingAddress.lastName} · ${order.email} · ${order.phone}`;
-  return sendEmail({
+  const adminUrl = `${origin}/admin/orders/${order.id}`;
+  // The same alert on the atelier's phone (Telegram), whether or not email is set up.
+  const telegram = sendTelegram(
+    [
+      subject,
+      intro,
+      customer,
+      ...(kind === "newOrder"
+        ? order.items.map((i) => `• ${i.name}${i.color ? ` · ${i.color}` : ""} · ${i.size === "custom" ? "sipas masave" : `masa ${i.size}`} × ${i.quantity}`)
+        : []),
+      ...extra,
+      adminUrl,
+    ].join("\n"),
+  );
+  const email = sendEmail({
     to,
     subject,
     tag: `shop-${kind}`,
@@ -158,11 +173,13 @@ async function shopAlert(kind: "newOrder" | "newProof" | "paid", order: Order, o
       heading: subject,
       paragraphs: [intro, customer, ...extra],
       // Straight to the order in the admin: measurements, proofs, status and print sheet.
-      cta: { label: t("emails.viewOrder"), href: `${origin}/admin/orders/${order.id}` },
+      cta: { label: t("emails.viewOrder"), href: adminUrl },
       footer: t("emails.footer"),
       siteUrl: `${origin}/sq`,
     }),
   });
+  const [sentByEmail, sentByTelegram] = await Promise.all([email, telegram]);
+  return sentByEmail || sentByTelegram;
 }
 
 export const sendShopNewOrder = (order: Order, origin: string) => shopAlert("newOrder", order, origin);

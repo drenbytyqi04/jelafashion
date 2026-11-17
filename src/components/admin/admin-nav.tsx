@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgePercent, ExternalLink, Home, LayoutGrid, Layers, LogOut, Mail, Menu, Package, ShoppingBag, Truck, Users, Wallet } from "lucide-react";
+import { BadgePercent, Bell, ExternalLink, Home, Layers, LayoutGrid, LogOut, Mail, Menu, Package, ShoppingBag, Truck, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -19,6 +19,7 @@ const ITEMS: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/admin/payments", label: "Pagesat", icon: <Wallet size={18} strokeWidth={1.5} /> },
   { href: "/admin/customers", label: "Klientët", icon: <Users size={18} strokeWidth={1.5} /> },
   { href: "/admin/newsletter", label: "Newsletter-i", icon: <Mail size={18} strokeWidth={1.5} /> },
+  { href: "/admin/notifications", label: "Njoftimet", icon: <Bell size={18} strokeWidth={1.5} /> },
 ];
 
 function NavList({ onNavigate, unseenOrders = 0 }: { onNavigate?: () => void; unseenOrders?: number }) {

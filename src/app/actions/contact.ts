@@ -5,6 +5,7 @@ import { createTranslator } from "next-intl";
 import type { Locale } from "@/lib/catalog/types";
 import { getProduct } from "@/lib/catalog/repository";
 import { pick } from "@/lib/catalog/types";
+import { sendTelegram } from "@/lib/notify/telegram";
 import { sendEmail, shopInbox } from "@/lib/email/send";
 import { siteOrigin } from "@/lib/site-origin";
 import { withinRateLimit } from "@/lib/security/rate-limit";
@@ -44,14 +45,19 @@ export async function sendContactMessage(input: unknown): Promise<ContactResult>
     `${sq("pages.contact.message")}:`,
     v.message,
   ];
-  const shopSent = await sendEmail({
-    to,
-    replyTo: v.email,
-    subject: sq("emails.contact.shopSubject", { name: v.name, topic }),
-    tag: "contact",
-    react: SimpleEmail({ lang: "sq", preview: v.message.slice(0, 90), label: topic, heading: v.name, paragraphs: lines, footer: sq("emails.footer"), siteUrl: `${origin}/sq` }),
-  });
-  if (!shopSent) return { ok: false, error: "failure" };
+  const subject = sq("emails.contact.shopSubject", { name: v.name, topic });
+  // Email and Telegram both try; the message counts as delivered if either arrives.
+  const [byEmail, byTelegram] = await Promise.all([
+    sendEmail({
+      to,
+      replyTo: v.email,
+      subject,
+      tag: "contact",
+      react: SimpleEmail({ lang: "sq", preview: v.message.slice(0, 90), label: topic, heading: v.name, paragraphs: lines, footer: sq("emails.footer"), siteUrl: `${origin}/sq` }),
+    }),
+    sendTelegram([subject, ...lines].join("\n")),
+  ]);
+  if (!byEmail && !byTelegram) return { ok: false, error: "failure" };
 
   await sendEmail({
     to: v.email,

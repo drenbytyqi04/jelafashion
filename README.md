@@ -119,6 +119,8 @@ indexed and never sent as a referrer.
 | `SUPABASE_SERVICE_ROLE_KEY` | storing orders and proofs (required in production) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | customer emails; `EMAIL_FROM` must be on a domain verified in Resend |
 | `SHOP_NOTIFICATION_EMAIL` | new order, proof uploaded, card payment and contact-form alerts to the atelier (defaults to jelafashionpz@gmail.com) |
+| `TELEGRAM_BOT_TOKEN` | the atelier's Telegram bot (from @BotFather); new orders, proofs, card payments and contact messages arrive on Telegram once the chat is linked in Admin → Njoftimet |
+| `TELEGRAM_CHAT_ID` | optional fixed chat id instead of the linked one |
 | `PAYSERA_PROJECT_ID`, `PAYSERA_SIGN_PASSWORD`, `PAYSERA_TEST_MODE` | card payments |
 
 **Paysera setup**: create a project at paysera.com, copy the project ID and sign password
