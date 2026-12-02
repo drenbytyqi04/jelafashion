@@ -367,3 +367,9 @@ to each part:
 34. **Empty categories leave the menus** (launch): a category with no published dress is
     dropped from the header, mobile menu, cart drawer, footer and home tiles, and returns
     by itself once a dress in it is published (`nav-categories.tsx`, layout).
+35. **Measurement wizard illustrations read like a tailor's sketch** (owner's request):
+    the panel is pattern paper (linen with a fine 24px grid), circumferences and
+    upper-body lengths zoom to the torso and arms so the champagne tape is clear on a
+    phone, and the value being typed appears as a small ivory tag with a champagne
+    border, on the line for lengths and beside the band for circumferences. The same
+    line-art figures stay everywhere else (size guide, made-to-measure page).

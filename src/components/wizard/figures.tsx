@@ -152,13 +152,90 @@ export function MeasureOverlay({ id }: { id: string }) {
   );
 }
 
-export function MeasurementIllustration({ view, measurementId, className }: { view: MeasurementView; measurementId?: string; className?: string }) {
+/*
+ * What part of the figure a step frames. Lengths down the body keep the whole figure;
+ * circumferences and upper-body lengths zoom to the torso and arms, so the champagne
+ * tape reads at a glance on a phone; the shoe frames the heel.
+ */
+const FRAMES = {
+  full: { x: 0, y: 0, w: 240, h: 480 },
+  torso: { x: 6, y: 22, w: 228, h: 290 },
+  shoe: { x: 12, y: 196, w: 216, h: 160 },
+} as const;
+export type Frame = keyof typeof FRAMES;
+
+const FULL_LENGTH = new Set(["height", "hollow_to_floor", "hollow_to_hem", "waist_to_knee"]);
+
+export function frameFor(view: MeasurementView, measurementId?: string): Frame {
+  if (view === "shoe") return "shoe";
+  if (!measurementId || FULL_LENGTH.has(measurementId) || !OVERLAYS[measurementId]) return "full";
+  return "torso";
+}
+
+/** The value she is typing, set beside the tape as a small tag, like a note on a tailor's sketch. */
+function ValueLabel({ id, text, frame }: { id: string; text: string; frame: Frame }) {
+  const o = OVERLAYS[id];
+  if (!o) return null;
+  const f = FRAMES[frame];
+  // Readable in every frame: the shoe is short and wide, the full figure tall and narrow.
+  const size = Math.max(f.h / 22, f.w / 20);
+  const padX = size * 0.45;
+  const w = text.length * size * 0.5 + padX * 2;
+  const h = size * 1.45;
+  const gap = size * 0.5;
+  let x: number;
+  let y: number;
+  if (o.type === "band") {
+    // Beside the band, away from the body: right when it fits, otherwise left.
+    x = o.cx + o.rx + gap;
+    if (x + w > f.x + f.w - size * 0.2) x = o.cx - o.rx - gap - w;
+    y = o.cy - h / 2;
+  } else {
+    // On the line itself, interrupting it, as dimensions sit on a technical drawing.
+    const pts = o.points;
+    const i = Math.floor((pts.length - 1) / 2);
+    const [ax, ay] = pts.length % 2 ? pts[i] : [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
+    x = ax - w / 2;
+    y = ay - h / 2;
+  }
+  x = Math.min(Math.max(x, f.x + size * 0.2), f.x + f.w - w - size * 0.2);
+  y = Math.min(Math.max(y, f.y + size * 0.2), f.y + f.h - h - size * 0.2);
   return (
-    <svg viewBox="0 0 240 480" className={className} aria-hidden focusable="false">
+    <g>
+      <rect x={x} y={y} width={w} height={h} fill="var(--color-ivory)" stroke="currentColor" strokeWidth={size / 16} className="text-gold-ink" />
+      <text x={x + w / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="central" fontSize={size} className="fill-ink font-serif">
+        {text}
+      </text>
+    </g>
+  );
+}
+
+export function MeasurementIllustration({
+  view,
+  measurementId,
+  className,
+  zoom = false,
+  value,
+}: {
+  view: MeasurementView;
+  measurementId?: string;
+  className?: string;
+  /** Frame the measured area (the wizard) instead of the whole figure. */
+  zoom?: boolean;
+  /** The value being entered, e.g. "180 cm", shown beside the tape. */
+  value?: string;
+}) {
+  const frame: Frame = zoom ? frameFor(view, measurementId) : view === "shoe" ? "shoe" : "full";
+  const f = zoom ? FRAMES[frame] : FRAMES.full;
+  return (
+    <svg viewBox={`${f.x} ${f.y} ${f.w} ${f.h}`} className={className} aria-hidden focusable="false">
+      {/* the floor she stands on */}
+      {view !== "shoe" && <path d="M64,461.5 L176,461.5" stroke="currentColor" strokeWidth="1" className="text-ink/25" />}
       <g fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="text-ink/70" vectorEffect="non-scaling-stroke">
         <Figure view={view} />
       </g>
       {measurementId && <MeasureOverlay key={measurementId} id={measurementId} />}
+      {measurementId && value && <ValueLabel id={measurementId} text={value} frame={frame} />}
     </svg>
   );
 }

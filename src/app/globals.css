@@ -587,6 +587,17 @@ a:focus-visible > .link-quiet {
   }
 }
 
+/* Wizard illustration: pattern paper, a fine grid like the atelier's drafting sheets. */
+.wizard-paper {
+  background-color: var(--color-linen);
+  background-image:
+    linear-gradient(to right, rgb(26 26 26 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(26 26 26 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center;
+  box-shadow: inset 0 -1px 0 var(--color-hairline);
+}
+
 /* Wizard: while the keyboard is up (field focused) the illustration makes room */
 @media (max-width: 47.99rem) {
   .wizard:has(#wizard-input:focus) .wizard-figure {

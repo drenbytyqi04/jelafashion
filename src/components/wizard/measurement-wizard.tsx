@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
 import { useLenisLock } from "@/components/motion/use-scroll-lock";
-import { MeasurementIllustration } from "./figures";
+import { frameFor, MeasurementIllustration } from "./figures";
 
 export type WizardResult = {
   /** Centimetres, in wizard order, with the labels shown to the customer. */
@@ -322,6 +322,9 @@ export function MeasurementWizard({
 
   const progress = step === INTRO ? 0 : step >= total ? 1 : (step + 1) / total;
   const view = current?.view ?? "front";
+  const frame = frameFor(view, current?.id);
+  const typed = parseMeasure(draft);
+  const liveValue = current && typed != null && typed > 0 ? `${formatMeasure(typed, locale)} ${unitLabel}` : undefined;
   // Steps glide in on the reading direction and leave quicker than they arrive.
   const slide = {
     initial: { opacity: 0, x: 32 * dir },
@@ -393,14 +396,14 @@ export function MeasurementWizard({
                     {/* Illustration */}
                     <div
                       className={cn(
-                        "wizard-figure relative flex h-[42vh] max-h-[360px] shrink-0 items-center justify-center bg-blush transition-[height] duration-(--duration-ui) md:h-[560px] md:max-h-none",
+                        "wizard-figure wizard-paper relative flex h-[46vh] max-h-[420px] shrink-0 items-center justify-center transition-[height] duration-(--duration-ui) md:h-[560px] md:max-h-none",
                         // The summary is a list to check; on phones it gets the whole screen.
                         step === summaryStep && "max-md:hidden",
                       )}
                     >
                       <AnimatePresence mode="popLayout" initial={false}>
                         <m.div
-                          key={step === summaryStep ? "summary" : view}
+                          key={step === summaryStep ? "summary" : `${view}-${frame}`}
                           className="absolute inset-0 flex items-center justify-center p-4"
                           // The figure settles into place as the view changes; it leaves quicker.
                           initial={{ opacity: 0, y: 8 }}
@@ -411,6 +414,8 @@ export function MeasurementWizard({
                           <MeasurementIllustration
                             view={view}
                             measurementId={current?.id}
+                            zoom
+                            value={liveValue}
                             className="h-full w-auto"
                           />
                         </m.div>
