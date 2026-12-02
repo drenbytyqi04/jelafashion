@@ -22,7 +22,7 @@ atelier sends their photos.
 - atelierStory: atelier photo (green gown with pearls)
 - atelierMain: atelier photo (red one-shoulder gown)
 - atelierDetail: atelier photo (blush lace gown with satin drape)
-- finalCta: triptych of three atelier gowns
+- finalCta: triptych of three atelier gowns (burgundy velvet, champagne with silk flowers, red keyhole)
 - bannerBridal: atelier photo (Lirika)
 - bannerEvening: atelier photo (Hëna)
 - bannerShort: placeholder (awaiting short-dress photos)

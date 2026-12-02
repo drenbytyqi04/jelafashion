@@ -14,7 +14,7 @@ export const siteImages = {
   atelierStory: "/photos/jf-look-4.jpg",
   atelierMain: "/photos/jf-look-5.jpg",
   atelierDetail: "/photos/jf-look-15.jpg",
-  finalCta: "/photos/jf-final-wide.jpg",
+  finalCta: "/photos/jf-final-wide-2.jpg",
   bannerBridal: "/photos/jf-lirika-1.jpg",
   bannerEvening: "/photos/jf-hena-1.jpg",
   bannerShort: null,
